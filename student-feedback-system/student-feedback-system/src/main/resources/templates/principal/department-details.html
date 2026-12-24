@@ -1,0 +1,847 @@
+<!--
+
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Department Drill-Down')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('Principal Executive Portal', '/principal/logout')}"></nav>
+
+<div class="container py-4 main-wrapper">
+    &lt;!&ndash; Top Header & Breadcrumb &ndash;&gt;
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 animate-in">
+        <div>
+            <nav aria-label="breadcrumb" class="mb-1">
+                <ol class="breadcrumb small mb-1">
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/principal/dashboard}" class="text-decoration-none" style="color: var(&#45;&#45;violet-700);">
+                            Institute Dashboard
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/principal/departments/{id}(id=${department.id}, academicYear=${selectedYear}, semester=${selectedSemester})}"
+                           class="text-decoration-none" style="color: var(&#45;&#45;violet-700);"
+                           th:text="${department.name}">Department</a>
+                    </li>
+                    <li class="breadcrumb-item active" th:if="${selectedTeacher != null}" th:text="${selectedTeacher.name}">Teacher</li>
+                    <li class="breadcrumb-item active" th:if="${selectedSubject != null}" th:text="${selectedSubject.name}">Subject</li>
+                </ol>
+            </nav>
+            <h3 class="fw-bold mb-0" style="color: var(&#45;&#45;violet-900);"
+                th:text="${department.name} + ' — Performance Drill-Down'">Department Drill-Down</h3>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a th:if="${selectedTeacher != null || selectedSubject != null}"
+               th:href="@{/principal/departments/{id}(id=${department.id}, academicYear=${selectedYear}, semester=${selectedSemester})}"
+               class="btn btn-outline-violet btn-sm">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Clear Drill-Down
+            </a>
+            <a th:href="@{/principal/dashboard(academicYear=${selectedYear}, semester=${selectedSemester})}"
+               class="btn btn-violet btn-sm">
+                <i class="bi bi-arrow-left me-1"></i>Back to Overview
+            </a>
+        </div>
+    </div>
+
+    &lt;!&ndash; Drill-Down Stage Summary Strip &ndash;&gt;
+    <div class="row g-3 mb-4 animate-in delay-1">
+        <div class="col-md-4">
+            <div class="card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">Evaluated Faculty</div>
+                        <div class="kpi-value" th:text="${#lists.size(teachers)}">0</div>
+                    </div>
+                    <span class="kpi-icon"><i class="bi bi-person-badge"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">Active Filter: Teacher</div>
+                        <div class="fw-bold mt-1" style="color: var(&#45;&#45;violet-900);"
+                             th:text="${selectedTeacher != null ? selectedTeacher.name : 'All Department Faculty'}">All</div>
+                    </div>
+                    <span class="kpi-icon"><i class="bi bi-funnel"></i></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card p-3 h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-muted small fw-semibold">Active Filter: Subject</div>
+                        <div class="fw-bold mt-1" style="color: var(&#45;&#45;violet-900);"
+                             th:text="${selectedSubject != null ? selectedSubject.name : 'All Evaluated Subjects'}">All</div>
+                    </div>
+                    <span class="kpi-icon"><i class="bi bi-journal-check"></i></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    &lt;!&ndash; Step 1: Teachers in Department &ndash;&gt;
+    <div class="card mb-4 animate-in delay-1">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+                <span class="badge rounded-pill me-2" style="background: var(&#45;&#45;violet-100); color: var(&#45;&#45;violet-700);">Step 1</span>
+                Faculty Performance in Department
+            </span>
+            <small class="text-muted fw-normal">Select a teacher to filter subjects</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>Teacher Name</th>
+                        <th>Responses</th>
+                        <th style="width: 22%;">Average Rating</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="t : ${teachers}"
+                        th:style="${selectedTeacher != null && selectedTeacher.id == t.id} ? 'background-color: #ede9fe;' : ''">
+                        <td class="fw-semibold">
+                            <span th:text="${t.label}">Teacher</span>
+                            <span th:if="${selectedTeacher != null && selectedTeacher.id == t.id}"
+                                  class="badge rounded-pill ms-2" style="background: var(&#45;&#45;violet-700);">Selected</span>
+                        </td>
+                        <td th:text="${t.responseCount}">0</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${t.averageRating}">0.0</span>
+                                <div class="progress flex-grow-1" style="height: 7px; background: #ede9fe;">
+                                    <div class="progress-bar" role="progressbar"
+                                         th:style="'width:' + (${t.averageRating} * 20) + '%; background-color: var(&#45;&#45;violet-600);'"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/principal/departments/{deptId}(deptId=${department.id}, teacherId=${t.id}, academicYear=${selectedYear}, semester=${selectedSemester})}"
+                               class="btn btn-sm btn-outline-violet">
+                                View Subjects <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(teachers)}">
+                        <td colspan="4" class="text-center text-muted py-4">No teacher feedback recorded for this department yet.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    &lt;!&ndash; Step 2: Subjects Taught &ndash;&gt;
+    <div class="card mb-4 animate-in delay-2">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+                <span class="badge rounded-pill me-2" style="background: var(&#45;&#45;violet-100); color: var(&#45;&#45;violet-700);">Step 2</span>
+                Subject Ratings
+                <span style="color: var(&#45;&#45;violet-700);" th:if="${selectedTeacher != null}" th:text="'— ' + ${selectedTeacher.name}"></span>
+            </span>
+            <small class="text-muted fw-normal" th:if="${selectedTeacher == null}">Showing all department subjects</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th>Subject Name</th>
+                        <th>Code / Class</th>
+                        <th>Responses</th>
+                        <th style="width: 22%;">Average Rating</th>
+                        <th class="text-end">Breakdown</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="s : ${subjects}"
+                        th:style="${selectedSubject != null && selectedSubject.id == s.id} ? 'background-color: #ede9fe;' : ''">
+                        <td class="fw-semibold" th:text="${s.label}">Subject</td>
+                        <td><span class="badge rounded-pill bg-light text-dark border" th:text="${s.subLabel}">Code</span></td>
+                        <td th:text="${s.responseCount}">0</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="fw-bold" th:text="${s.averageRating}">0.0</span>
+                                <div class="progress flex-grow-1" style="height: 7px; background: #ede9fe;">
+                                    <div class="progress-bar" role="progressbar"
+                                         th:style="'width:' + (${s.averageRating} * 20) + '%; background-color: var(&#45;&#45;violet-700);'"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <a th:href="@{/principal/departments/{deptId}(deptId=${department.id}, teacherId=${selectedTeacher != null ? selectedTeacher.id : null}, subjectId=${s.id}, academicYear=${selectedYear}, semester=${selectedSemester})}"
+                               class="btn btn-sm btn-violet">
+                                Question Scores
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(subjects)}">
+                        <td colspan="5" class="text-center text-muted py-4">No subject ratings available for this selection.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    &lt;!&ndash; Step 3: Per-Question Rating Breakdown &ndash;&gt;
+    <div class="card animate-in delay-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>
+                <span class="badge rounded-pill me-2" style="background: var(&#45;&#45;violet-100); color: var(&#45;&#45;violet-700);">Step 3</span>
+                Question-Wise Average Rating
+                <span style="color: var(&#45;&#45;violet-700);" th:if="${selectedSubject != null}" th:text="'— ' + ${selectedSubject.name}"></span>
+            </span>
+            <small class="text-muted fw-normal">Scale: 1.0 to 5.0</small>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th style="width: 6%;">#</th>
+                        <th>Evaluation Parameter / Question</th>
+                        <th>Answers</th>
+                        <th style="width: 24%;">Average Rating</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="q, stat : ${questions}">
+                        <td class="fw-semibold text-muted" th:text="${stat.count}">1</td>
+                        <td th:text="${q.label}">Question text</td>
+                        <td th:text="${q.responseCount}">0</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge rounded-pill" style="background: var(&#45;&#45;violet-100); color: var(&#45;&#45;violet-800);"
+                                      th:text="${q.averageRating} + ' / 5'">0.0 / 5</span>
+                                <div class="progress flex-grow-1" style="height: 7px; background: #ede9fe;">
+                                    <div class="progress-bar" role="progressbar"
+                                         th:style="'width:' + (${q.averageRating} * 20) + '%; background-color: var(&#45;&#45;violet-600);'"></div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(questions)}">
+                        <td colspan="4" class="text-center text-muted py-4">No question ratings available for this filter.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
+-->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Department Drill-Down')}"></head>
+
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('Principal Executive Portal', '/principal/logout')}"></nav>
+
+<style>
+    html,
+    body {
+        min-height: 100%;
+        height: auto !important;
+        overflow-x: hidden;
+        overflow-y: auto !important;
+    }
+
+    .main-wrapper {
+        min-height: calc(100vh - 64px);
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .main-wrapper > .row {
+        display: flex;
+        align-items: stretch !important;
+        position: relative;
+        height: auto !important;
+    }
+
+    /* Sidebar column */
+    .main-wrapper > .row > .sidebar {
+        position: relative !important;
+        height: auto !important;
+        min-height: calc(100vh - 64px);
+        align-self: stretch !important;
+        background: transparent !important;
+        overflow: visible !important;
+        z-index: 1;
+    }
+
+    /* Full-height sidebar background */
+    .main-wrapper > .row > .sidebar::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(
+            180deg,
+            var(--violet-900) 0%,
+            #1e1b4b 100%
+        );
+        z-index: -1;
+    }
+
+    .main-wrapper .col-md-10 {
+        position: relative;
+        height: auto !important;
+        min-height: calc(100vh - 64px);
+        overflow: visible !important;
+        padding-bottom: 30px;
+    }
+
+    .main-wrapper .card {
+        overflow: visible;
+    }
+
+    @media (max-width: 767.98px) {
+        .main-wrapper > .row {
+            display: block;
+        }
+
+        .main-wrapper > .row > .sidebar {
+            min-height: auto;
+        }
+
+        .main-wrapper > .row > .sidebar::before {
+            bottom: 0;
+        }
+    }
+</style>
+
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar py-3">
+
+            <ul class="nav flex-column">
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/principal/dashboard}">
+                        <i class="bi bi-speedometer2 me-2"></i>
+                        Institute Overview
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/principal/academics}">
+                        <i class="bi bi-journal-bookmark me-2"></i>
+                        Departments &amp; Courses
+                    </a>
+                </li>
+
+                <li class="nav-item mt-3 px-3 text-uppercase small text-secondary fw-bold">
+                    Departments
+                </li>
+
+                <li class="nav-item" th:each="dept : ${deptStats}">
+                    <a class="nav-link"
+                       th:href="@{/principal/departments/{id}(id=${dept.id}, academicYear=${selectedYear}, semester=${selectedSemester})}">
+
+                        <i class="bi bi-building me-2"></i>
+                        <span th:text="${dept.label}">Dept</span>
+
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 p-4">
+
+            <!-- Top Header & Breadcrumb -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 animate-in">
+
+                <div>
+                    <nav aria-label="breadcrumb" class="mb-1">
+                        <ol class="breadcrumb small mb-1">
+
+                            <li class="breadcrumb-item">
+                                <a th:href="@{/principal/dashboard}"
+                                   class="text-decoration-none"
+                                   style="color: var(--violet-700);">
+                                    Institute Dashboard
+                                </a>
+                            </li>
+
+                            <li class="breadcrumb-item">
+                                <a th:href="@{/principal/departments/{id}(id=${department.id}, academicYear=${selectedYear}, semester=${selectedSemester})}"
+                                   class="text-decoration-none"
+                                   style="color: var(--violet-700);"
+                                   th:text="${department.name}">
+                                    Department
+                                </a>
+                            </li>
+
+                            <li class="breadcrumb-item active"
+                                th:if="${selectedTeacher != null}"
+                                th:text="${selectedTeacher.name}">
+                                Teacher
+                            </li>
+
+                            <li class="breadcrumb-item active"
+                                th:if="${selectedSubject != null}"
+                                th:text="${selectedSubject.name}">
+                                Subject
+                            </li>
+
+                        </ol>
+                    </nav>
+
+                    <h3 class="fw-bold mb-0"
+                        style="color: var(--violet-900);"
+                        th:text="${department.name} + ' — Performance Drill-Down'">
+                        Department Drill-Down
+                    </h3>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+
+                    <a th:if="${selectedTeacher != null || selectedSubject != null}"
+                       th:href="@{/principal/departments/{id}(id=${department.id}, academicYear=${selectedYear}, semester=${selectedSemester})}"
+                       class="btn btn-outline-violet btn-sm">
+
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>
+                        Clear Drill-Down
+                    </a>
+
+                    <a th:href="@{/principal/dashboard(academicYear=${selectedYear}, semester=${selectedSemester})}"
+                       class="btn btn-violet btn-sm">
+
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to Overview
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- Drill-Down Stage Summary Strip -->
+            <div class="row g-3 mb-4 animate-in delay-1">
+
+                <div class="col-md-4">
+                    <div class="card p-3 h-100">
+                        <div class="d-flex align-items-center justify-content-between">
+
+                            <div>
+                                <div class="text-muted small fw-semibold">
+                                    Evaluated Faculty
+                                </div>
+
+                                <div class="kpi-value"
+                                     th:text="${#lists.size(teachers)}">
+                                    0
+                                </div>
+                            </div>
+
+                            <span class="kpi-icon">
+                                <i class="bi bi-person-badge"></i>
+                            </span>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card p-3 h-100">
+                        <div class="d-flex align-items-center justify-content-between">
+
+                            <div>
+                                <div class="text-muted small fw-semibold">
+                                    Active Filter: Teacher
+                                </div>
+
+                                <div class="fw-bold mt-1"
+                                     style="color: var(--violet-900);"
+                                     th:text="${selectedTeacher != null ? selectedTeacher.name : 'All Department Faculty'}">
+                                    All
+                                </div>
+                            </div>
+
+                            <span class="kpi-icon">
+                                <i class="bi bi-funnel"></i>
+                            </span>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card p-3 h-100">
+                        <div class="d-flex align-items-center justify-content-between">
+
+                            <div>
+                                <div class="text-muted small fw-semibold">
+                                    Active Filter: Subject
+                                </div>
+
+                                <div class="fw-bold mt-1"
+                                     style="color: var(--violet-900);"
+                                     th:text="${selectedSubject != null ? selectedSubject.name : 'All Evaluated Subjects'}">
+                                    All
+                                </div>
+                            </div>
+
+                            <span class="kpi-icon">
+                                <i class="bi bi-journal-check"></i>
+                            </span>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Step 1: Teachers in Department -->
+            <div class="card mb-4 animate-in delay-1">
+
+                <div class="card-header d-flex justify-content-between align-items-center">
+
+                    <span>
+                        <span class="badge rounded-pill me-2"
+                              style="background: var(--violet-100); color: var(--violet-700);">
+                            Step 1
+                        </span>
+
+                        Faculty Performance in Department
+                    </span>
+
+                    <small class="text-muted fw-normal">
+                        Select a teacher to filter subjects
+                    </small>
+
+                </div>
+
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover mb-0">
+
+                            <thead>
+                            <tr>
+                                <th>Teacher Name</th>
+                                <th>Responses</th>
+                                <th style="width: 22%;">Average Rating</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            <tr th:each="t : ${teachers}"
+                                th:style="${selectedTeacher != null && selectedTeacher.id == t.id} ? 'background-color: #ede9fe;' : ''">
+
+                                <td class="fw-semibold">
+
+                                    <span th:text="${t.label}">Teacher</span>
+
+                                    <span th:if="${selectedTeacher != null && selectedTeacher.id == t.id}"
+                                          class="badge rounded-pill ms-2"
+                                          style="background: var(--violet-700);">
+                                        Selected
+                                    </span>
+
+                                </td>
+
+                                <td th:text="${t.responseCount}">0</td>
+
+                                <td>
+
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <span class="fw-bold"
+                                              th:text="${t.averageRating}">
+                                            0.0
+                                        </span>
+
+                                        <div class="progress flex-grow-1"
+                                             style="height: 7px; background: #ede9fe;">
+
+                                            <div class="progress-bar"
+                                                 role="progressbar"
+                                                 th:style="|width: ${t.averageRating * 20}%; background-color: var(--violet-600);|">
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a th:href="@{/principal/departments/{deptId}(deptId=${department.id}, teacherId=${t.id}, academicYear=${selectedYear}, semester=${selectedSemester})}"
+                                       class="btn btn-sm btn-outline-violet">
+
+                                        View Subjects
+                                        <i class="bi bi-chevron-right"></i>
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(teachers)}">
+                                <td colspan="4"
+                                    class="text-center text-muted py-4">
+                                    No teacher feedback recorded for this department yet.
+                                </td>
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Step 2: Subjects Taught -->
+            <div class="card mb-4 animate-in delay-2">
+
+                <div class="card-header d-flex justify-content-between align-items-center">
+
+                    <span>
+
+                        <span class="badge rounded-pill me-2"
+                              style="background: var(--violet-100); color: var(--violet-700);">
+                            Step 2
+                        </span>
+
+                        Subject Ratings
+
+                        <span style="color: var(--violet-700);"
+                              th:if="${selectedTeacher != null}"
+                              th:text="'— ' + ${selectedTeacher.name}">
+                        </span>
+
+                    </span>
+
+                    <small class="text-muted fw-normal"
+                           th:if="${selectedTeacher == null}">
+                        Showing all department subjects
+                    </small>
+
+                </div>
+
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover mb-0">
+
+                            <thead>
+                            <tr>
+                                <th>Subject Name</th>
+                                <th>Code / Class</th>
+                                <th>Responses</th>
+                                <th style="width: 22%;">Average Rating</th>
+                                <th class="text-end">Breakdown</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            <tr th:each="s : ${subjects}"
+                                th:style="${selectedSubject != null && selectedSubject.id == s.id} ? 'background-color: #ede9fe;' : ''">
+
+                                <td class="fw-semibold"
+                                    th:text="${s.label}">
+                                    Subject
+                                </td>
+
+                                <td>
+                                    <span class="badge rounded-pill bg-light text-dark border"
+                                          th:text="${s.subLabel}">
+                                        Code
+                                    </span>
+                                </td>
+
+                                <td th:text="${s.responseCount}">0</td>
+
+                                <td>
+
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <span class="fw-bold"
+                                              th:text="${s.averageRating}">
+                                            0.0
+                                        </span>
+
+                                        <div class="progress flex-grow-1"
+                                             style="height: 7px; background: #ede9fe;">
+
+                                            <div class="progress-bar"
+                                                 role="progressbar"
+                                                 th:style="|width: ${s.averageRating * 20}%; background-color: var(--violet-700);|">
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a th:href="@{/principal/departments/{deptId}(deptId=${department.id}, teacherId=${selectedTeacher != null ? selectedTeacher.id : null}, subjectId=${s.id}, academicYear=${selectedYear}, semester=${selectedSemester})}"
+                                       class="btn btn-sm btn-violet">
+
+                                        Question Scores
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(subjects)}">
+                                <td colspan="5"
+                                    class="text-center text-muted py-4">
+                                    No subject ratings available for this selection.
+                                </td>
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Step 3: Per-Question Rating Breakdown -->
+            <div class="card animate-in delay-3">
+
+                <div class="card-header d-flex justify-content-between align-items-center">
+
+                    <span>
+
+                        <span class="badge rounded-pill me-2"
+                              style="background: var(--violet-100); color: var(--violet-700);">
+                            Step 3
+                        </span>
+
+                        Question-Wise Average Rating
+
+                        <span style="color: var(--violet-700);"
+                              th:if="${selectedSubject != null}"
+                              th:text="'— ' + ${selectedSubject.name}">
+                        </span>
+
+                    </span>
+
+                    <small class="text-muted fw-normal">
+                        Scale: 1.0 to 5.0
+                    </small>
+
+                </div>
+
+                <div class="card-body p-0">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover mb-0">
+
+                            <thead>
+                            <tr>
+                                <th style="width: 6%;">#</th>
+                                <th>Evaluation Parameter / Question</th>
+                                <th>Answers</th>
+                                <th style="width: 24%;">Average Rating</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+
+                            <tr th:each="q, stat : ${questions}">
+
+                                <td class="fw-semibold text-muted"
+                                    th:text="${stat.count}">
+                                    1
+                                </td>
+
+                                <td th:text="${q.label}">
+                                    Question text
+                                </td>
+
+                                <td th:text="${q.responseCount}">
+                                    0
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <span class="badge rounded-pill"
+                                              style="background: var(--violet-100); color: var(--violet-800);"
+                                              th:text="${q.averageRating} + ' / 5'">
+                                            0.0 / 5
+                                        </span>
+
+                                        <div class="progress flex-grow-1"
+                                             style="height: 7px; background: #ede9fe;">
+
+                                            <div class="progress-bar"
+                                                 role="progressbar"
+                                                 th:style="|width: ${q.averageRating * 20}%; background-color: var(--violet-600);|">
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            <tr th:if="${#lists.isEmpty(questions)}">
+                                <td colspan="4"
+                                    class="text-center text-muted py-4">
+                                    No question ratings available for this filter.
+                                </td>
+                            </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+        <!-- End Main Content -->
+
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

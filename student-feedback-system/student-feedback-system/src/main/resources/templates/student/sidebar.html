@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="menu(activeTab)" class="col-md-2 sidebar py-3">
+    <div class="px-3 mb-3 text-info small fw-bold">
+        <div th:text="${student.department.name}">Department</div>
+        <div class="text-light mt-1" th:text="'Roll: ' + ${student.rollNo} + ' | Sem ' + ${student.semester} + '-' + ${student.section}">Info</div>
+    </div>
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'dashboard'} ? 'active'" th:href="@{/student/dashboard}">
+                <i class="bi bi-house-door me-2"></i>My Subjects
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'pending'} ? 'active'" th:href="@{/student/pending}">
+                <i class="bi bi-hourglass-split me-2"></i>Pending Feedback
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'submitted'} ? 'active'" th:href="@{/student/submitted}">
+                <i class="bi bi-check2-circle me-2"></i>Submitted Feedback
+            </a>
+        </li>
+    </ul>
+</div>
+</body>
+</html>

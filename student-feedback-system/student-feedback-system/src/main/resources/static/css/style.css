@@ -1,0 +1,213 @@
+:root {
+    --violet-900: #2e1065;
+    --violet-800: #4c1d95;
+    --violet-700: #6d28d9;
+    --violet-600: #7c3aed;
+    --violet-500: #8b5cf6;
+    --violet-100: #ede9fe;
+    --violet-50: #f5f3ff;
+    --bg-canvas: #f6f5fb;
+    --bg-surface: #ffffff;
+    --text-main: #1e1b4b;
+    --text-muted: #64748b;
+    --border-soft: #e9e5ff;
+}
+
+body {
+    background: radial-gradient(circle at top right, #ede9fe 0%, var(--bg-canvas) 45%, #ffffff 100%);
+    color: var(--text-main);
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-wrapper {
+    flex: 1;
+}
+
+/* Glass Top Navbar */
+.app-navbar {
+    background: rgba(255, 255, 255, 0.88) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-soft);
+    height: 64px;
+}
+
+.app-navbar .navbar-brand {
+    color: var(--violet-900) !important;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* Deep Violet Sidebar */
+.sidebar {
+    min-height: calc(100vh - 64px);
+    background: linear-gradient(180deg, var(--violet-900) 0%, #1e1b4b 100%);
+    padding-top: 1.25rem;
+}
+
+.sidebar .nav-link {
+    color: #c4b5fd;
+    font-weight: 500;
+    font-size: 0.92rem;
+    padding: 0.7rem 1rem;
+    margin: 0.2rem 0.65rem;
+    border-radius: 0.65rem;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar .nav-link:hover {
+    background: rgba(139, 92, 246, 0.2);
+    color: #ffffff;
+    transform: translateX(4px);
+}
+
+.sidebar .nav-link.active {
+    background: linear-gradient(135deg, var(--violet-600), var(--violet-700));
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.4);
+}
+
+/* Interactive Cards */
+.card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-soft) !important;
+    border-radius: 1rem !important;
+    box-shadow: 0 4px 20px rgba(76, 29, 149, 0.04) !important;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card-header {
+    background: transparent !important;
+    border-bottom: 1px solid var(--border-soft) !important;
+    color: var(--violet-900);
+    font-weight: 700;
+    padding: 1rem 1.25rem;
+}
+
+/* Landing Portal Cards with Top Accent Bar & Lift */
+.portal-card {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.portal-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--violet-600), #ec4899);
+    opacity: 0.75;
+    transition: height 0.25s ease, opacity 0.25s ease;
+}
+
+.portal-card:hover {
+    transform: translateY(-7px);
+    border-color: #c4b5fd !important;
+    box-shadow: 0 18px 36px -10px rgba(109, 40, 217, 0.18) !important;
+}
+
+.portal-card:hover::before {
+    height: 6px;
+    opacity: 1;
+}
+
+.portal-card:hover .kpi-icon {
+    transform: scale(1.1) rotate(-4deg);
+}
+
+/* Icon Badges */
+.kpi-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    background: var(--violet-100);
+    color: var(--violet-700);
+    transition: transform 0.25s ease;
+}
+
+.kpi-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--violet-900);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Interactive Violet Buttons */
+.btn-violet {
+    background: linear-gradient(135deg, var(--violet-600), var(--violet-700));
+    color: #ffffff;
+    border: none;
+    border-radius: 0.6rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-violet:hover {
+    background: linear-gradient(135deg, var(--violet-700), var(--violet-800));
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(109, 40, 217, 0.3);
+}
+
+.btn-outline-violet {
+    color: var(--violet-700);
+    border: 1.5px solid #c4b5fd;
+    background: #ffffff;
+    border-radius: 0.6rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-violet:hover {
+    background: var(--violet-50);
+    border-color: var(--violet-600);
+    color: var(--violet-800);
+}
+
+/* Interactive Tables */
+.table thead th {
+    background-color: var(--violet-50) !important;
+    color: var(--violet-800);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.table-hover tbody tr {
+    transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #faf8ff !important;
+}
+
+/* Staggered Entrance Animation */
+@keyframes fadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-in {
+    animation: fadeSlideUp 0.45s ease-out both;
+}
+.delay-1 { animation-delay: 0.08s; }
+.delay-2 { animation-delay: 0.16s; }
+.delay-3 { animation-delay: 0.24s; }

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Submitted Feedback')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('Student Feedback Portal', '/student/logout')}"></nav>
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+        <div th:replace="~{student/sidebar :: menu('submitted')}"></div>
+
+        <div class="col-md-10 p-4">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <h3 class="fw-bold mb-4">Submitted Feedback History (View-Only)</h3>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Form Title</th>
+                            <th>Subject</th>
+                            <th>Teacher</th>
+                            <th>Submitted On</th>
+                            <th>Details</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${responses}">
+                            <td class="fw-semibold" th:text="${r.form.title}">Title</td>
+                            <td th:text="${r.form.allocation.subject.code} + ' - ' + ${r.form.allocation.subject.name}">Subject</td>
+                            <td th:text="${r.form.allocation.teacher.name}">Teacher</td>
+                            <td th:text="${#temporals.format(r.submittedAt, 'dd-MMM-yyyy HH:mm')}">Time</td>
+                            <td>
+                                <a th:href="@{/student/submitted/{id}(id=${r.id})}" class="btn btn-sm btn-outline-secondary">
+                                    View Submission
+                                </a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(responses)}">
+                            <td colspan="5" class="text-center text-muted py-4">You have not submitted any feedback forms yet.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Feedback Forms')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('HOD Departmental Portal', '/hod/logout')}"></nav>
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+        <div th:replace="~{hod/sidebar :: menu('forms')}"></div>
+
+        <div class="col-md-10 p-4">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <h3 class="fw-bold mb-4">Create &amp; Publish Feedback Forms</h3>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white fw-bold">Create Feedback Form</div>
+                        <div class="card-body">
+                            <form th:action="@{/hod/forms/create}" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label">Subject-Teacher Allocation</label>
+                                    <select name="allocationId" class="form-select" required>
+                                        <option value="">-- Select Allocation --</option>
+                                        <option th:each="a : ${allocations}" th:value="${a.id}"
+                                                th:text="${a.subject.code} + ' (' + ${a.teacher.name} + ') - Sem ' + ${a.semester} + ' Sec ' + ${a.section}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Form Title</label>
+                                    <input type="text" name="title" class="form-control" placeholder="e.g., End-Sem Course Feedback 2026" required>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label">Open Date</label>
+                                        <input type="date" name="openDate" class="form-control" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Close Date</label>
+                                        <input type="date" name="closeDate" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" name="publishNow" value="true" id="publishNow" checked>
+                                    <label class="form-check-label" for="publishNow">
+                                        Publish immediately to students of this class
+                                    </label>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Create Feedback Form</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white fw-bold">Department Feedback Forms</div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Subject / Teacher</th>
+                                    <th>Window</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="f : ${forms}">
+                                    <td class="fw-semibold" th:text="${f.title}">Title</td>
+                                    <td>
+                                        <div th:text="${f.allocation.subject.code} + ' - ' + ${f.allocation.teacher.name}">Sub</div>
+                                        <small class="text-muted" th:text="'Sem ' + ${f.allocation.semester} + ' Sec ' + ${f.allocation.section}"></small>
+                                    </td>
+                                    <td class="small" th:text="${f.openDate} + ' to ' + ${f.closeDate}">Dates</td>
+                                    <td>
+                                        <span class="badge"
+                                              th:classappend="${f.status.name() == 'PUBLISHED'} ? 'bg-success' : (${f.status.name() == 'DRAFT'} ? 'bg-secondary' : 'bg-danger')"
+                                              th:text="${f.status}">STATUS</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/hod/forms/{id}/status(id=${f.id})}" class="btn btn-sm btn-outline-info">Responses</a>
+                                        <form th:if="${f.status.name() == 'DRAFT'}" th:action="@{/hod/forms/{id}/publish(id=${f.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-success">Publish</button>
+                                        </form>
+                                        <form th:if="${f.status.name() == 'PUBLISHED'}" th:action="@{/hod/forms/{id}/close(id=${f.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-warning">Close</button>
+                                        </form>
+                                        <form th:action="@{/hod/forms/{id}/delete(id=${f.id})}"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Delete this feedback form and its submitted responses?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(forms)}">
+                                    <td colspan="5" class="text-center text-muted py-3">No feedback forms created yet.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

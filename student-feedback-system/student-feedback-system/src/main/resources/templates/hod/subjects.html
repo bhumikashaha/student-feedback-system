@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manage Subjects')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('HOD Departmental Portal', '/hod/logout')}"></nav>
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+        <div th:replace="~{hod/sidebar :: menu('subjects')}"></div>
+
+        <div class="col-md-10 p-4">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <h3 class="fw-bold mb-4">Manage Department Subjects</h3>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white fw-bold"
+                             th:text="${subjectForm.id != null} ? 'Edit Subject' : 'Add New Subject'">Add Subject</div>
+                        <div class="card-body">
+                            <form th:action="@{/hod/subjects/save}" th:object="${subjectForm}" method="post">
+                                <input type="hidden" th:field="*{id}">
+                                <div class="mb-3">
+                                    <label class="form-label">Subject Name</label>
+                                    <input type="text" th:field="*{name}" class="form-control" placeholder="e.g., Artificial Intelligence" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Subject Code</label>
+                                    <input type="text" th:field="*{code}" class="form-control" placeholder="e.g., CS401" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('code')}" th:errors="*{code}"></div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Semester (1-8)</label>
+                                    <input type="number" min="1" max="8" th:field="*{semester}" class="form-control" required>
+                                    <div class="text-danger small" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}"></div>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Save Subject</button>
+                                <a th:if="${subjectForm.id != null}" th:href="@{/hod/subjects}" class="btn btn-outline-secondary w-100 mt-2">Cancel Edit</a>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white fw-bold">Curriculum Subjects</div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Subject Name</th>
+                                    <th>Semester</th>
+                                    <th>Actions</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="s : ${subjects}">
+                                    <td class="fw-bold" th:text="${s.code}">CS101</td>
+                                    <td th:text="${s.name}">Name</td>
+                                    <td><span class="badge bg-secondary" th:text="'Sem ' + ${s.semester}">Sem</span></td>
+                                    <td>
+                                        <a th:href="@{/hod/subjects(editId=${s.id})}" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        <form th:action="@{/hod/subjects/{id}/delete(id=${s.id})}" method="post" class="d-inline"
+                                              onsubmit="return confirm('Delete this subject?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

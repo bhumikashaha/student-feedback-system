@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Submission Details')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('Student Feedback Portal', '/student/logout')}"></nav>
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+        <div th:replace="~{student/sidebar :: menu('submitted')}"></div>
+
+        <div class="col-md-10 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="fw-bold mb-0" th:text="${response.form.title}">Form Title</h3>
+                <a th:href="@{/student/submitted}" class="btn btn-outline-secondary btn-sm">Back to Submitted</a>
+            </div>
+            <p class="text-muted">
+                Subject: <strong th:text="${response.form.allocation.subject.name}">Subject</strong> |
+                Teacher: <strong th:text="${response.form.allocation.teacher.name}">Teacher</strong> |
+                Submitted: <span th:text="${#temporals.format(response.submittedAt, 'dd-MMM-yyyy HH:mm')}">Time</span>
+            </p>
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Evaluation Question</th>
+                            <th>Your Rating</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ans, iter : ${response.answers}">
+                            <td th:text="${iter.count}">1</td>
+                            <td th:text="${ans.question.questionText}">Question</td>
+                            <td><span class="badge bg-primary" th:text="${ans.rating} + ' / 5'">5 / 5</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold">Your Additional Comment</div>
+                <div class="card-body">
+                    <p class="mb-0" th:text="${#strings.isEmpty(response.comment) ? 'No additional comment provided.' : response.comment}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

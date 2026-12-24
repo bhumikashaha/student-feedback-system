@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Principal Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('Principal Executive Portal', '/principal/logout')}"></nav>
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+        <div class="col-md-2 sidebar py-3">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link active" th:href="@{/principal/dashboard}">
+                        <i class="bi bi-speedometer2 me-2"></i>Institute Overview
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/principal/academics}">
+                        <i class="bi bi-journal-bookmark me-2"></i>Departments &amp; Courses
+                    </a>
+                </li>
+                <li class="nav-item mt-3 px-3 text-uppercase small text-secondary fw-bold">Departments</li>
+                <li class="nav-item" th:each="dept : ${deptStats}">
+                    <a class="nav-link" th:href="@{/principal/departments/{id}(id=${dept.id})}">
+                        <i class="bi bi-building me-2"></i><span th:text="${dept.label}">Dept</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="col-md-10 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold mb-0">Institute Performance Analytics</h3>
+                    <small class="text-muted">Read-only executive overview across all academic departments</small>
+                </div>
+
+                <!-- Filter Form -->
+                <form th:action="@{/principal/dashboard}" method="get" class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <select name="academicYear" class="form-select form-select-sm">
+                            <option value="">All Academic Years</option>
+                            <option th:each="yr : ${academicYears}" th:value="${yr}" th:text="${yr}"
+                                    th:selected="${yr == selectedYear}"></option>
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <select name="semester" class="form-select form-select-sm">
+                            <option value="">All Semesters</option>
+                            <option th:each="sem : ${semesters}" th:value="${sem}" th:text="'Semester ' + ${sem}"
+                                    th:selected="${sem == selectedSemester}"></option>
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary btn-sm">Apply Filter</button>
+                        <a th:href="@{/principal/dashboard}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                        <a th:href="@{/principal/export/csv(academicYear=${selectedYear}, semester=${selectedSemester})}"
+                           class="btn btn-outline-success btn-sm ms-1"><i class="bi bi-filetype-csv me-1"></i>CSV</a>
+                        <a th:href="@{/principal/export/excel(academicYear=${selectedYear}, semester=${selectedSemester})}"
+                           class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a>
+                        <a th:href="@{/principal/academics}"
+                           class="btn btn-outline-primary btn-sm ms-1"><i class="bi bi-journal-plus me-1"></i>Add Dept / Course</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0 stat-card">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase fw-semibold">Overall Institute Rating</div>
+                            <div class="display-6 fw-bold text-primary mt-1">
+                                <span th:text="${overallAverage}">0.0</span> <span class="fs-5 text-muted">/ 5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0" style="border-left: 4px solid #198754;">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase fw-semibold">Active Departments</div>
+                            <div class="display-6 fw-bold text-success mt-1" th:text="${#lists.size(deptStats)}">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0" style="border-left: 4px solid #0dcaf0;">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase fw-semibold">Evaluated Faculty</div>
+                            <div class="display-6 fw-bold text-info mt-1" th:text="${#lists.size(topTeachers)}">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Department Chart & Table -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white fw-bold">Department-Wise Average Rating</div>
+                        <div class="card-body">
+                            <canvas id="deptChart" height="180"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white fw-bold">Department Breakdown (Click to Drill Down)</div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Responses</th>
+                                    <th>Avg Rating</th>
+                                    <th>Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="d : ${deptStats}">
+                                    <td class="fw-semibold" th:text="${d.label}">Dept</td>
+                                    <td th:text="${d.responseCount}">0</td>
+                                    <td><span class="badge bg-primary" th:text="${d.averageRating} + ' / 5'">0.0</span></td>
+                                    <td>
+                                        <a th:href="@{/principal/departments/{id}(id=${d.id}, academicYear=${selectedYear}, semester=${selectedSemester})}"
+                                           class="btn btn-sm btn-outline-primary">Drill Down</a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top & Lowest Performing Teachers -->
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-success text-white fw-bold">
+                            <i class="bi bi-trophy-fill me-2"></i>Top-Performing Teachers
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Teacher</th>
+                                    <th>Department</th>
+                                    <th>Avg Rating</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="t : ${topTeachers}">
+                                    <td th:text="${t.label}">Name</td>
+                                    <td th:text="${t.subLabel}">Dept</td>
+                                    <td><span class="badge bg-success" th:text="${t.averageRating}">0.0</span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(topTeachers)}">
+                                    <td colspan="3" class="text-center text-muted py-3">No feedback data available.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-warning text-dark fw-bold">
+                            <i class="bi bi-exclamation-diamond-fill me-2"></i>Lowest-Performing Teachers (Needs Attention)
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Teacher</th>
+                                    <th>Department</th>
+                                    <th>Avg Rating</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="t : ${lowestTeachers}">
+                                    <td th:text="${t.label}">Name</td>
+                                    <td th:text="${t.subLabel}">Dept</td>
+                                    <td><span class="badge bg-danger" th:text="${t.averageRating}">0.0</span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(lowestTeachers)}">
+                                    <td colspan="3" class="text-center text-muted py-3">No feedback data available.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:inline="javascript">
+    const deptStats = /*[[${deptStats}]]*/ [];
+    const labels = deptStats.map(d => d.label);
+    const values = deptStats.map(d => d.averageRating);
+
+    new Chart(document.getElementById('deptChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Average Rating (out of 5)',
+                data: values,
+                backgroundColor: ['#0d6efd', '#198754', '#0dcaf0', '#6610f2'],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            scales: {
+                y: { beginAtZero: true, max: 5 }
+            }
+        }
+    });
+</script>
+</body>
+</html>

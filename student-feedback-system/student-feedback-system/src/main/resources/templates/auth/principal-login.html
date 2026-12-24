@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Principal Login')}"></head>
+<body>
+<div class="container main-wrapper d-flex align-items-center justify-content-center py-5">
+    <div class="card overflow-hidden animate-in" style="max-width: 860px; width: 100%;">
+        <div class="row g-0">
+            <!-- Left Violet Brand Panel -->
+            <div class="col-md-5 p-4 p-lg-5 text-white d-flex flex-column justify-content-between"
+                 style="background: linear-gradient(160deg, var(--violet-900) 0%, var(--violet-700) 60%, var(--violet-500) 100%);">
+                <div>
+                    <span class="badge rounded-pill px-3 py-2 mb-4"
+                          style="background: rgba(255, 255, 255, 0.16); color: #ffffff;">
+                        <i class="bi bi-shield-lock-fill me-1"></i>Executive Portal
+                    </span>
+                    <h3 class="fw-bold mb-2">Principal Sign In</h3>
+                    <p class="small mb-4" style="color: #ede9fe; line-height: 1.6;">
+                        Monitor cross-department ratings, faculty rankings, and question-level academic insights across the institute.
+                    </p>
+                </div>
+
+                <div class="border-top pt-3 small" style="border-color: rgba(255, 255, 255, 0.2) !important; color: #ddd6fe;">
+                    <div class="mb-1"><i class="bi bi-eye-fill me-2"></i>Read-only institute analytics</div>
+                    <div><i class="bi bi-bar-chart-line-fill me-2"></i>Department-to-question drill-down</div>
+                </div>
+            </div>
+
+            <!-- Right White Form Panel -->
+            <div class="col-md-7 p-4 p-lg-5 bg-white d-flex flex-column justify-content-center">
+                <div class="mb-4">
+                    <h4 class="fw-bold mb-1" style="color: var(--violet-900);">Welcome back</h4>
+                    <p class="text-muted small mb-0">Enter your Principal credentials to access the dashboard.</p>
+                </div>
+
+                <div th:if="${param.error}" class="alert alert-danger border-0 py-2 px-3 small d-flex align-items-center" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    <span>Invalid credentials for this login portal</span>
+                </div>
+
+                <div th:if="${param.logout}" class="alert alert-success border-0 py-2 px-3 small d-flex align-items-center" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    <span>You have been logged out successfully.</span>
+                </div>
+
+                <form th:action="@{/principal/login}" method="post">
+                    <div class="mb-3">
+                        <label for="username" class="form-label small fw-semibold" style="color: var(--violet-900);">
+                            Username
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0" style="color: var(--violet-700);">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            <input type="text" id="username" name="username"
+                                   class="form-control border-start-0 ps-0"
+                                   placeholder="Enter principal username" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label small fw-semibold" style="color: var(--violet-900);">
+                            Password
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0" style="color: var(--violet-700);">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input type="password" id="password" name="password"
+                                   class="form-control border-start-0 border-end-0 ps-0"
+                                   placeholder="Enter password" required>
+                            <button type="button" id="togglePassword"
+                                    class="btn btn-outline-secondary border-start-0"
+                                    aria-label="Toggle password visibility">
+                                <i class="bi bi-eye" id="toggleIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-violet w-100 py-2">
+                        Sign In as Principal <i class="bi bi-arrow-right ms-1"></i>
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-2">
+                    <a th:href="@{/}" class="text-decoration-none small fw-medium" style="color: var(--violet-700);">
+                        <i class="bi bi-arrow-left me-1"></i>Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script>
+    const toggleBtn = document.getElementById('togglePassword');
+    const pwdInput = document.getElementById('password');
+    const toggleIcon = document.getElementById('toggleIcon');
+
+    if (toggleBtn && pwdInput && toggleIcon) {
+        toggleBtn.addEventListener('click', () => {
+            const isPassword = pwdInput.type === 'password';
+            pwdInput.type = isPassword ? 'text' : 'password';
+            toggleIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    }
+</script>
+</body>
+</html>

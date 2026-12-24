@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="menu(activeTab)" class="col-md-2 sidebar py-3">
+    <div class="px-3 mb-3 text-info small fw-bold text-uppercase" th:text="${department.name}">Department</div>
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'dashboard'} ? 'active'" th:href="@{/hod/dashboard}">
+                <i class="bi bi-graph-up me-2"></i>Dashboard &amp; Analytics
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'teachers'} ? 'active'" th:href="@{/hod/teachers}">
+                <i class="bi bi-person-badge me-2"></i>Manage Teachers
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'subjects'} ? 'active'" th:href="@{/hod/subjects}">
+                <i class="bi bi-book me-2"></i>Manage Subjects
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'students'} ? 'active'" th:href="@{/hod/students}">
+                <i class="bi bi-people me-2"></i>Manage Students
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'allocations'} ? 'active'" th:href="@{/hod/allocations}">
+                <i class="bi bi-diagram-2 me-2"></i>Allot Subjects
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" th:classappend="${activeTab == 'forms'} ? 'active'" th:href="@{/hod/forms}">
+                <i class="bi bi-ui-checks me-2"></i>Feedback Forms
+            </a>
+        </li>
+    </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Form Submission Status')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('HOD Departmental Portal', '/hod/logout')}"></nav>
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+        <div th:replace="~{hod/sidebar :: menu('forms')}"></div>
+
+        <div class="col-md-10 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h3 class="fw-bold mb-0" th:text="${form.title}">Form Title</h3>
+                    <p class="text-muted mb-0"
+                       th:text="${form.allocation.subject.name} + ' | Teacher: ' + ${form.allocation.teacher.name} + ' | Sem ' + ${form.allocation.semester} + ' Sec ' + ${form.allocation.section}"></p>
+                </div>
+                <a th:href="@{/hod/forms}" class="btn btn-outline-secondary btn-sm">Back to Forms</a>
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Submission Progress:</strong>
+                <span th:text="${submittedCount} + ' out of ' + ${totalEligible} + ' eligible students have submitted feedback.'"></span>
+            </div>
+
+            <div class="row g-4">
+                <!-- Submitted Students & Responses -->
+                <div class="col-lg-7">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-success text-white fw-bold">Submitted Responses</div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Student Name</th>
+                                    <th>Submitted At</th>
+                                    <th>Comment</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="r : ${responses}">
+                                    <td class="fw-bold" th:text="${r.student.rollNo}">Roll</td>
+                                    <td th:text="${r.student.user.fullName}">Name</td>
+                                    <td class="small" th:text="${#temporals.format(r.submittedAt, 'dd-MMM-yyyy HH:mm')}">Time</td>
+                                    <td class="small" th:text="${#strings.isEmpty(r.comment) ? '-' : r.comment}">Comment</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(responses)}">
+                                    <td colspan="4" class="text-center text-muted py-3">No submissions received yet.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Students -->
+                <div class="col-lg-5">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-warning text-dark fw-bold">Pending Students</div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Student Name</th>
+                                    <th>Email</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="s : ${pendingStudents}">
+                                    <td class="fw-bold" th:text="${s.rollNo}">Roll</td>
+                                    <td th:text="${s.user.fullName}">Name</td>
+                                    <td class="small" th:text="${s.user.email}">Email</td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(pendingStudents)}">
+                                    <td colspan="3" class="text-center text-success py-3 fw-semibold">All students have submitted!</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

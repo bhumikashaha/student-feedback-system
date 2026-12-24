@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Submit Feedback')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('Student Feedback Portal', '/student/logout')}"></nav>
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+        <div th:replace="~{student/sidebar :: menu('pending')}"></div>
+
+        <div class="col-md-10 p-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-1 fw-bold" th:text="${form.title}">Feedback Form</h4>
+                    <div class="small">
+                        Subject: <strong th:text="${form.allocation.subject.code} + ' - ' + ${form.allocation.subject.name}">Subject</strong>
+                        &bull; Faculty: <strong th:text="${form.allocation.teacher.name}">Teacher</strong>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-warning small">
+                        <i class="bi bi-info-circle-fill me-1"></i>
+                        Scale: <strong>1</strong> = Strongly Disagree, <strong>2</strong> = Disagree, <strong>3</strong> = Neutral, <strong>4</strong> = Agree, <strong>5</strong> = Strongly Agree.
+                        You can submit this form <strong>only once</strong>.
+                    </div>
+
+                    <form th:action="@{/student/feedback/submit}" th:object="${submission}" method="post">
+                        <input type="hidden" th:field="*{formId}">
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle">
+                                <thead class="table-light">
+                                <tr>
+                                    <th style="width: 5%;">#</th>
+                                    <th style="width: 60%;">Evaluation Statement</th>
+                                    <th class="text-center" style="width: 35%;">Rating (1 to 5)</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="q, iter : ${questions}">
+                                    <td th:text="${iter.count}">1</td>
+                                    <td th:text="${q.questionText}">Question</td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <th:block th:each="score : ${#numbers.sequence(1, 5)}">
+                                                <input type="radio" class="btn-check"
+                                                       th:name="'ratings[' + ${q.id} + ']'"
+                                                       th:id="'q_' + ${q.id} + '_' + ${score}"
+                                                       th:value="${score}" required>
+                                                <label class="btn btn-outline-primary btn-sm px-3"
+                                                       th:for="'q_' + ${q.id} + '_' + ${score}"
+                                                       th:text="${score}">1</label>
+                                            </th:block>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mb-4 mt-3">
+                            <label class="form-label fw-semibold">Optional Suggestions / Comments</label>
+                            <textarea th:field="*{comment}" class="form-control" rows="3"
+                                      placeholder="Share constructive feedback about teaching methodology, course content, or pace..."></textarea>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success px-4 fw-semibold"
+                                    onclick="return confirm('Once submitted, feedback cannot be edited or resubmitted. Proceed?');">
+                                Submit Feedback
+                            </button>
+                            <a th:href="@{/student/pending}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

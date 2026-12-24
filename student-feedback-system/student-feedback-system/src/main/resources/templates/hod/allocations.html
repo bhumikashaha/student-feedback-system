@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Subject Allocations')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('HOD Departmental Portal', '/hod/logout')}"></nav>
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+        <div th:replace="~{hod/sidebar :: menu('allocations')}"></div>
+
+        <div class="col-md-10 p-4">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <h3 class="fw-bold mb-4">Allot Subjects to Teachers</h3>
+
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white fw-bold">New Subject-Teacher Allocation</div>
+                        <div class="card-body">
+                            <form th:action="@{/hod/allocations/save}" method="post">
+                                <div class="mb-3">
+                                    <label class="form-label">Subject</label>
+                                    <select name="subjectId" class="form-select" required>
+                                        <option value="">-- Select Subject --</option>
+                                        <option th:each="s : ${subjects}" th:value="${s.id}"
+                                                th:text="${s.code} + ' - ' + ${s.name} + ' (Sem ' + ${s.semester} + ')'"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Teacher</label>
+                                    <select name="teacherId" class="form-select" required>
+                                        <option value="">-- Select Teacher --</option>
+                                        <option th:each="t : ${teachers}" th:value="${t.id}" th:text="${t.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Academic Year</label>
+                                    <input type="text" name="academicYear" class="form-control" value="2026-27" required>
+                                </div>
+                                <div class="row g-2 mb-3">
+                                    <div class="col-6">
+                                        <label class="form-label">Semester</label>
+                                        <input type="number" min="1" max="8" name="semester" class="form-control" value="3" required>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Section</label>
+                                        <input type="text" name="section" class="form-control" value="A" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">Allot Subject</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white fw-bold">Current Allocations</div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Academic Year</th>
+                                    <th>Sem / Sec</th>
+                                    <th>Subject</th>
+                                    <th>Assigned Teacher</th>
+                                    <th>Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="a : ${allocations}">
+                                    <td th:text="${a.academicYear}">2026-27</td>
+                                    <td th:text="'Sem ' + ${a.semester} + ' - ' + ${a.section}">Sem 3 - A</td>
+                                    <td class="fw-semibold" th:text="${a.subject.code} + ' - ' + ${a.subject.name}">Subject</td>
+                                    <td th:text="${a.teacher.name}">Teacher</td>
+                                    <td>
+                                        <form th:action="@{/hod/allocations/{id}/delete(id=${a.id})}" method="post"
+                                              onsubmit="return confirm('Remove this allocation?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

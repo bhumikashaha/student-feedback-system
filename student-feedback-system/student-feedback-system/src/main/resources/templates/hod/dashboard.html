@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('HOD Dashboard')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('HOD Departmental Portal', '/hod/logout')}"></nav>
+
+<div class="container-fluid main-wrapper">
+    <div class="row">
+        <div th:replace="~{hod/sidebar :: menu('dashboard')}"></div>
+
+        <div class="col-md-10 p-4">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+            <h3 class="fw-bold mb-1" th:text="${department.name} + ' — Analytics Dashboard'">Department Dashboard</h3>
+            <p class="text-muted mb-4">Comprehensive feedback analytics across teachers, subjects, questions, and students.</p>
+            <div class="mb-3">
+                <a th:href="@{/hod/export/csv}" class="btn btn-outline-success btn-sm me-1">
+                    <i class="bi bi-filetype-csv me-1"></i>Export CSV
+                </a>
+                <a th:href="@{/hod/export/excel}" class="btn btn-success btn-sm me-1">
+                    <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+                </a>
+                <a th:href="@{/hod/forms}" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-trash me-1"></i>Manage &amp; Delete Forms
+                </a>
+            </div>
+            <!-- Summary KPIs -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0 stat-card">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase">Teachers</div>
+                            <div class="h3 fw-bold mb-0" th:text="${teacherCount}">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0" style="border-left: 4px solid #198754;">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase">Subjects</div>
+                            <div class="h3 fw-bold mb-0" th:text="${subjectCount}">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0" style="border-left: 4px solid #0dcaf0;">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase">Students</div>
+                            <div class="h3 fw-bold mb-0" th:text="${studentCount}">0</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card shadow-sm border-0" style="border-left: 4px solid #ffc107;">
+                        <div class="card-body">
+                            <div class="text-muted small text-uppercase">Feedback Forms</div>
+                            <div class="h3 fw-bold mb-0" th:text="${formCount}">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart + Teacher Table -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white fw-bold">Per-Teacher Average Rating</div>
+                        <div class="card-body">
+                            <canvas id="teacherChart" height="190"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white fw-bold">Average Rating Per Teacher</div>
+                        <div class="card-body p-0">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Teacher</th>
+                                    <th>Responses</th>
+                                    <th>Avg Rating</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="t : ${teacherStats}">
+                                    <td class="fw-semibold" th:text="${t.label}">Name</td>
+                                    <td th:text="${t.responseCount}">0</td>
+                                    <td><span class="badge bg-success" th:text="${t.averageRating} + ' / 5'">0.0</span></td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(teacherStats)}">
+                                    <td colspan="3" class="text-center text-muted py-3">No responses recorded yet.</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject & Question Tables -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white fw-bold">Average Rating Per Subject</div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Class</th>
+                                    <th>Avg Rating</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="s : ${subjectStats}">
+                                    <td th:text="${s.label}">Subject</td>
+                                    <td th:text="${s.subLabel}">Code</td>
+                                    <td><span class="badge bg-primary" th:text="${s.averageRating} + ' / 5'">0.0</span></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white fw-bold">Average Rating Per Student (Participation)</div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped mb-0">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Roll No</th>
+                                    <th>Student Name</th>
+                                    <th>Forms Submitted</th>
+                                    <th>Avg Given</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="st : ${studentStats}">
+                                    <td th:text="${st.subLabel}">Roll</td>
+                                    <td th:text="${st.label}">Name</td>
+                                    <td th:text="${st.responseCount}">0</td>
+                                    <td th:text="${st.averageRating}">0.0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Breakdown -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold">Department-Wide Average Rating Per Question</div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Question</th>
+                            <th>Total Answers</th>
+                            <th>Avg Rating</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="q, iter : ${questionStats}">
+                            <td th:text="${iter.count}">1</td>
+                            <td th:text="${q.label}">Question</td>
+                            <td th:text="${q.responseCount}">0</td>
+                            <td><span class="badge bg-dark" th:text="${q.averageRating} + ' / 5'">0.0</span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:inline="javascript">
+    const teacherStats = /*[[${teacherStats}]]*/ [];
+    new Chart(document.getElementById('teacherChart'), {
+        type: 'bar',
+        data: {
+            labels: teacherStats.map(t => t.label),
+            datasets: [{
+                label: 'Average Teacher Rating (1 - 5)',
+                data: teacherStats.map(t => t.averageRating),
+                backgroundColor: '#198754',
+                borderRadius: 5
+            }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true, max: 5 } }
+        }
+    });
+</script>
+</body>
+</html>

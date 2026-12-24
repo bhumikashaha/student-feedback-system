@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand fw-bold" th:href="@{/}">
+            <i class="bi bi-mortarboard-fill text-info me-2"></i>Institute Student Feedback Analysis System
+        </a>
+    </div>
+</nav>
+
+<div class="container main-wrapper py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-dark">Academic Feedback &amp; Quality Portal</h1>
+        <p class="lead text-muted">Select your role-specific portal below to sign in and continue.</p>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <!-- Principal Portal -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 portal-card text-center p-4">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="badge bg-primary-subtle text-primary p-3 rounded-circle">
+                            <i class="bi bi-building-check fs-1"></i>
+                        </span>
+                    </div>
+                    <h4 class="card-title fw-bold">Principal Portal</h4>
+                    <p class="card-text text-muted flex-grow-1">
+                        Institute-wide academic performance overview, cross-department comparisons, and faculty drill-down analytics.
+                    </p>
+                    <a th:href="@{/principal/login}" class="btn btn-primary btn-lg w-100 mt-3">
+                        Principal Login <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- HOD Portal -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 portal-card text-center p-4">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="badge bg-success-subtle text-success p-3 rounded-circle">
+                            <i class="bi bi-diagram-3-fill fs-1"></i>
+                        </span>
+                    </div>
+                    <h4 class="card-title fw-bold">HOD Portal</h4>
+                    <p class="card-text text-muted flex-grow-1">
+                        Manage department teachers, subjects, students, subject allocations, publish feedback forms, and analyze responses.
+                    </p>
+                    <a th:href="@{/hod/login}" class="btn btn-success btn-lg w-100 mt-3">
+                        HOD Login <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Portal -->
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm border-0 portal-card text-center p-4">
+                <div class="card-body d-flex flex-column">
+                    <div class="mb-3">
+                        <span class="badge bg-info-subtle text-info p-3 rounded-circle">
+                            <i class="bi bi-person-workspace fs-1"></i>
+                        </span>
+                    </div>
+                    <h4 class="card-title fw-bold">Student Portal</h4>
+                    <p class="card-text text-muted flex-grow-1">
+                        View your current semester subjects, complete pending course feedback forms, and review your submitted evaluations.
+                    </p>
+                    <a th:href="@{/student/login}" class="btn btn-info text-white btn-lg w-100 mt-3">
+                        Student Login <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
